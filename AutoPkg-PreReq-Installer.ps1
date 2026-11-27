@@ -8,6 +8,7 @@
 # Version 1.2 20241110, Nick Heim. Updated github download link and speed up downloads
 # Version 1.3 20250925, Nick Heim. Updated github download link
 # Version 1.4 20260929, Nick Heim. Updated 7-zip and git download link
+# Version 1.5 20261127, Nick Heim. Updated Python to 3.14, added ResHacker. Works only with AP 3.x!
 
 # Could be neccessary:
 # [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Internet Explorer\Main]
@@ -24,7 +25,7 @@ Add-Content -Path AP-Prereq-Install.cmd -Value ("cd " + $PSScriptRoot) -Encoding
 # Add the "InstallerTools" folder create command to the batch file
 $InstToolsFldr = "C:\Tools\MSITools"
 if (-Not (Test-Path -Path $InstToolsFldr)) {
-    Add-Content -Path AP-Prereq-Install.cmd -Value ("md " + $InstToolsFldr + " -Force")
+    Add-Content -Path AP-Prereq-Install.cmd -Value ("md " + $InstToolsFldr) -Force
 }
 
 # Speedup Download with Invoke-WebRequest
@@ -33,7 +34,9 @@ $ProgressPreference = 'SilentlyContinue'
 # Install Python3 latest x64
 $DownloadFile = "Python3-x64.exe"
 # $URL = (Invoke-WebRequest https://www.python.org/downloads/ -UseBasicParsing | Select -ExpandProperty links | ?  href -like "*exe*").href
-$URL = (Invoke-WebRequest https://www.python.org/downloads/windows/ -UseBasicParsing | Select -ExpandProperty links | ?  href -match ".*python-3.11.[0-9]+-amd64.exe").href[0]
+#$URL = (Invoke-WebRequest https://www.python.org/downloads/windows/ -UseBasicParsing | Select -ExpandProperty links | ?  href -match ".*python-3.11.[0-9]+-amd64.exe").href[0]
+$URL = (Invoke-WebRequest https://www.python.org/downloads/windows/ -UseBasicParsing | Select -ExpandProperty links | ?  href -match ".*python-3.14.[0-9]+-amd64.exe").href[0]
+
 
 $request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
 # Add the install command to the batch file
@@ -146,6 +149,15 @@ $URL = "https://gist.github.com/NickETH/acf4e01124a20cef0d45e0922e058fcb/archive
 $request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
 Expand-Archive $DownloadFile -DestinationPath $UnzipTempFldr
 Move-Item -Path ($UnzipTempFldr + "\*\MultiMakeCab.vbs") -Destination $InstToolsFldr
+Remove-Item -Path $UnzipTempFldr -Recurse -Force
+
+# Install ResourceHacker.exe
+$DownloadFile = "ResourceHacker.zip"
+$UnzipTempFldr = ($PSScriptRoot + "\unzip")
+$URL = "https://angusj.com/resourcehacker/resource_hacker.zip"
+$request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
+Expand-Archive $DownloadFile -DestinationPath $UnzipTempFldr
+Move-Item -Path ($UnzipTempFldr + "\*\ResourceHacker.exe") -Destination $InstToolsFldr
 Remove-Item -Path $UnzipTempFldr -Recurse -Force
 
 Start-Process -Wait -FilePath "msiexec.exe" -ArgumentList "/i AutoPkg.msi"
