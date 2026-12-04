@@ -31,13 +31,9 @@ if (-Not (Test-Path -Path $InstToolsFldr)) {
 # Speedup Download with Invoke-WebRequest
 $ProgressPreference = 'SilentlyContinue'
 
-# Install Python3 latest x64
+# Install Python3.14 latest x64
 $DownloadFile = "Python3-x64.exe"
-# $URL = (Invoke-WebRequest https://www.python.org/downloads/ -UseBasicParsing | Select -ExpandProperty links | ?  href -like "*exe*").href
-#$URL = (Invoke-WebRequest https://www.python.org/downloads/windows/ -UseBasicParsing | Select -ExpandProperty links | ?  href -match ".*python-3.11.[0-9]+-amd64.exe").href[0]
 $URL = (Invoke-WebRequest https://www.python.org/downloads/windows/ -UseBasicParsing | Select -ExpandProperty links | ?  href -match ".*python-3.14.[0-9]+-amd64.exe").href[0]
-
-
 $request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
 # Add the install command to the batch file
 Add-Content -Path AP-Prereq-Install.cmd -Value ($DownloadFile + " /quiet InstallAllUsers=1 PrependPath=1")
@@ -103,7 +99,7 @@ $DownloadFile = "AutoPkg.msi"
 $releases = "https://api.github.com/repos/NickETH/autopkg/releases"
 $URL = (Invoke-WebRequest $releases | ConvertFrom-Json)[0].assets.browser_download_url
 #$URL = ("https://github.com" + ((Invoke-WebRequest github.com/NickETH/autopkg/releases/latest -UseBasicParsing)| Select-Object -ExpandProperty Links | Where-Object -Property href -Like "*AutoPkg*.msi")[0].href)
-$request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
+#$request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
 $MSIArguments = @(
     "/jm"
     ('"{0}"' -f $DownloadFile)
@@ -157,7 +153,7 @@ $UnzipTempFldr = ($PSScriptRoot + "\unzip")
 $URL = "https://angusj.com/resourcehacker/resource_hacker.zip"
 $request = Invoke-WebRequest -Uri "$URL" -OutFile $DownloadFile
 Expand-Archive $DownloadFile -DestinationPath $UnzipTempFldr
-Move-Item -Path ($UnzipTempFldr + "\*\ResourceHacker.exe") -Destination $InstToolsFldr
+Move-Item -Path ($UnzipTempFldr + "\ResourceHacker.exe") -Destination $InstToolsFldr
 Remove-Item -Path $UnzipTempFldr -Recurse -Force
 
 Start-Process -Wait -FilePath "msiexec.exe" -ArgumentList "/i AutoPkg.msi"
